@@ -1,6 +1,6 @@
 {
   "name": "horizon-news",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,22 +12,24 @@
     "db:migrate:local": "wrangler d1 migrations apply horizon --local",
     "db:migrate:remote": "wrangler d1 migrations apply horizon --remote",
     "worker:dev": "npm run build && wrangler dev",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "configure:live": "node scripts/configure-live.mjs"
   },
   "dependencies": {
+    "fast-xml-parser": "^5.12.2",
+    "lucide-react": "^0.468.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "lucide-react": "^0.468.0"
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "@playwright/test": "^1.51.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@cloudflare/workers-types": "^4.20251201.0",
     "@vitejs/plugin-react": "^4.4.0",
     "typescript": "^5.8.0",
     "vite": "^6.3.0",
     "vitest": "^3.1.0",
-    "wrangler": "^4.0.0",
-    "@playwright/test": "^1.51.0"
+    "wrangler": "^4.0.0"
   }
 }

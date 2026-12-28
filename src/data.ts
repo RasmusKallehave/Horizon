@@ -1,4 +1,5 @@
-export type Region = 'Africa'|'Asia'|'Europe'|'Middle East'|'Americas'|'Oceania';
+import type {Scope} from './news';
+export type Region = 'Africa'|'Asia'|'Europe'|'Middle East'|'Americas'|'Oceania'|'Unclassified';
 export type Topic = 'Politics'|'Climate'|'Human rights'|'Science'|'Technology'|'Economy'|'Society';
 export type Source = {id:string; name:string; url:string; kind:string; focus:string; enabled:boolean; progressive:boolean};
 export const initialSources:Source[] = [
@@ -6,6 +7,12 @@ export const initialSources:Source[] = [
 {id:'reuters',name:'Reuters',url:'https://www.reuters.com/',kind:'Wire service',focus:'International reporting',enabled:true,progressive:false},
 {id:'ap',name:'Associated Press',url:'https://apnews.com/',kind:'Wire service',focus:'Independent reporting',enabled:true,progressive:false},
 {id:'dr',name:'DR',url:'https://www.dr.dk/nyheder',kind:'Public broadcaster',focus:'Denmark',enabled:true,progressive:false},
+{id:'tv2',name:'TV 2',url:'https://nyheder.tv2.dk/',kind:'News broadcaster',focus:'Denmark and world',enabled:true,progressive:false},
+{id:'arbejderen',name:'Arbejderen',url:'https://arbejderen.dk/',kind:'Party-affiliated journalism and opinion',focus:'Danish labour and progressive perspectives',enabled:true,progressive:true},
+{id:'nationalbanken',name:'Danmarks Nationalbank',url:'https://www.nationalbanken.dk/da',kind:'Central bank · primary source',focus:'Danish economy and financial statistics',enabled:true,progressive:false},
+{id:'dst',name:'Danmarks Statistik',url:'https://www.dst.dk/da',kind:'Official statistics',focus:'Danish economy and housing · candidate',enabled:true,progressive:false},
+{id:'politiken',name:'Politiken',url:'https://politiken.dk/',kind:'Journalism',focus:'Danish society · candidate',enabled:true,progressive:true},
+{id:'information',name:'Information',url:'https://www.information.dk/',kind:'Journalism',focus:'Danish and international affairs · candidate',enabled:true,progressive:true},
 {id:'democracy',name:'Democracy Now!',url:'https://www.democracynow.org/',kind:'Journalism',focus:'Politics and human rights',enabled:true,progressive:true},
 {id:'globalvoices',name:'Global Voices',url:'https://globalvoices.org/',kind:'Journalism',focus:'Underrepresented communities',enabled:true,progressive:true},
 {id:'mongabay',name:'Mongabay',url:'https://news.mongabay.com/',kind:'Journalism',focus:'Biodiversity and climate',enabled:true,progressive:false},
@@ -15,7 +22,7 @@ export const initialSources:Source[] = [
 {id:'jacobin',name:'Jacobin',url:'https://jacobin.com/',kind:'Analysis / opinion',focus:'Socialist perspectives',enabled:true,progressive:true},
 {id:'conversation',name:'The Conversation',url:'https://theconversation.com/',kind:'Research-backed analysis',focus:'Science and society',enabled:true,progressive:false}
 ];
-export type Story = {id:string; title:string; summary:string; context:string; uncertainty:string; region:Region; topic:Topic; sources:string[]; importance:number; underreported?:boolean; progress?:boolean; breaking?:boolean; country:string};
+export type Story = {id:string; title:string; summary:string; context:string; uncertainty:string; region:Region; topic:Topic; sources:string[]; importance:number; underreported?:boolean; progress?:boolean; breaking?:boolean; country:string;scope?:Scope;significant?:boolean;live?:boolean;publishedAt?:string;url?:string;language?:string};
 export const regions:Region[]=['Africa','Asia','Europe','Middle East','Americas','Oceania'];
 export const topics:Topic[]=['Politics','Climate','Human rights','Science','Technology','Economy','Society'];
 export const stories:Story[]=[

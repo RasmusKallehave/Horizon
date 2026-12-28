@@ -1,74 +1,59 @@
-# Horizon v0.1
+# Horizon v0.2 — Danish everyday news, global developments
 
-A personal, globally focused news dashboard. Progressive editorial preferences, transparent suggested sources, and a focus on underreported communities. This is a standalone project; it does not depend on Notebook.
+Standalone React / TypeScript / Vite personal news dashboard, with an optional Cloudflare Worker and D1 RSS pipeline. No AI, LLMs, AI services or keys.
 
-## What works today
+## New in 0.2
 
-- Responsive editorial interface with a daily briefing preview, Breaking, World (region filtering), Discover, Voices, Topics, Progress, Saved, Archive and Settings.
-- Search, story detail previews, bookmark toggles, reading history, source enable/disable, candidate source registration, curated profile or individual post links, preference sliders, and light/dark mode.
-- Browser-local persistence. Everything in the initial feed is an explicitly marked **demonstration topic**, not live breaking news. Source homepages are suggestions, not evidence for the sample topics.
-- A Cloudflare Worker and optional D1 schema. The Worker serves the Vite assets and exposes read-only /api/health, /api/articles and /api/briefings endpoints. The UI intentionally uses sample data for now, even when D1 is bound. The database starts empty.
-- No AI service, API key, account synchronization, paywall bypass, unauthorized fetching or social scraping. X/Instagram links open at the original platform; there are no auto-imported posts or official embed integrations yet.
-- Archive is a demonstration edition, not historical news. World uses a region browser, not a clickable geographic map. No authentication is implemented; anyone with the deployed URL can open the demo interface.
+- Danish-first housing, cost of living, domestic politics, economy and transport. Worldwide climate, science, rights, humanitarian crises, diplomacy and conflict.
+- Settings let you select a home country, home/Europe/world scope per category, and toggle a heuristic global significance override. The explicit World, Topics and Search views search all enabled sources, independent of homepage geography.
+- RSS/Atom ingestion from a fixed allowlist, short plain-text publisher excerpts, real publication dates, source attribution and original article links. URL-based D1 deduplication and same-source normalized headline deduplication. No claim of independent corroboration or event clustering.
+- One scheduled feed per five-minute tick; 11 feeds rotate in about 55 minutes if all ticks execute. Every source has independent status and last successful refresh. The client polls the read-only API every two minutes; Refresh rereads the database, not publisher feeds.
+- Daily briefing uses up to five eligible original headlines from the current Copenhagen calendar day, ranked by recency, topic signals, editorial preferences and source filters. No generated summaries. Breaking is a *potential* priority feed, not verified breaking alerts.
+- Archive reconstructs earlier days from available retained article metadata and current preferences, not immutable historical editions. Database retention target: 30 days; client sees at most the latest 500 records. Saved article snapshots persist in the browser after the feed rotates.
+- Existing browser settings, bookmarks, theme, voices and history migrate automatically if deployed to the same origin; a different workers.dev hostname has different browser storage.
+- Custom source entries are links pending review. X and Instagram remain manually curated links. No automated social scraping, authentication sync or geographic map.
 
-## 1. Run locally on macOS
+## Installation / upgrading your existing GitHub repository
 
-Use Node.js 22 or 24 LTS (24 was used for development). Check with `node -v` and `npm -v`. If needed, install Node.js from https://nodejs.org/ or your existing version manager. Do not use sudo with npm.
+Download the ZIP and extract it **outside** your existing Horizon Git repo first. It contains the complete 0.2 source with lockfile and no node_modules, secrets, database state, build artifacts or .git.
 
-Download and unzip the release. Move the included Horizon directory into your Developer folder through Finder, or unzip into an empty directory of your choice. Keep this separate from Notebook.
+In your existing local repository (use your actual path):
 
 ```bash
 cd ~/Developer/Horizon
+git status
+git remote -v
+git switch -c horizon-v0.2
+```
+
+If there are uncommitted changes, back them up/commit them intentionally first. Do not copy over your .git directory or any customized Wrangler configuration without review. If your checkout has a different location, adjust the command. From Finder, copy the extracted Horizon folder's contents into the existing repository (including .gitignore if needed); or use rsync without --delete from an extracted location you control:
+
+```bash
+rsync -av --exclude='.git' ~/Downloads/Horizon/ ./
+git status
 npm ci
 npm test
 npm run dev
 ```
 
-Open the Local URL printed by Vite (normally http://localhost:5173). Press Ctrl+C to stop. If your folder is elsewhere, change the cd path; don't overwrite an existing project.
-
-Production build:
+This merges files, never deletes unrelated files, but replaces same-named release files. Review git diff before committing, especially wrangler.jsonc, if you previously configured a database or renamed your Worker. Node.js 22/24 LTS recommended. Vite development mode runs the explicitly labelled demo interface without a configured Worker.
 
 ```bash
 npm run build
-npm run preview
-```
-
-Optional browser test suite:
-
-```bash
 npx playwright install chromium
 npm run test:e2e
-```
-
-Build first before running browser tests. Use CHROMIUM_PATH only if you already have a compatible executable outside Playwright's browser cache.
-
-## 2. Create a separate GitHub repository
-
-Create a new **empty private** repository, e.g. horizon-news, on GitHub (no initial README). Private GitHub does not imply a private deployed URL.
-
-In the Horizon folder, check that the path is correct before using Git:
-
-```bash
-pwd
-git init -b main
 git add .
-git status
-git commit -m "Initial Horizon v0.1"
-git remote add origin https://github.com/RasmusKallehave/Horizon.git
-git push -u origin main
+git commit -m "Horizon v0.2: Danish-first live RSS news"
+git push -u origin horizon-v0.2
 ```
 
-Replace YOUR_USERNAME. If the repository already exists locally, inspect git status and git remote -v first; do not overwrite or force-push. Never commit Cloudflare tokens or credentials. The .gitignore excludes local environment files and Wrangler state.
+Merge the branch into main after testing. No force pushes, new Git repository, or modifications to Notebook are needed.
 
-## 3. Deploy to Cloudflare Workers
+## Re-create the deleted Cloudflare deployment
 
-The same Cloudflare account you use for Notebook can host this separate Worker. Use a unique Worker name if horizon-news is already taken by one of your projects; edit the name in wrangler.jsonc before deploying. Leave the existing Notebook deployment untouched.
-
-Option A — CLI (simplest for first deployment):
+Use your existing Cloudflare account (no paid services required by design; check shared limits and terms). The default wrangler.jsonc deploys a demo-only Worker, named horizon-news. If that name conflicts with another Worker, change it before deployment. Ensure Notebook is not targeted.
 
 ```bash
-cd ~/Developer/Horizon
-npm ci
 npx wrangler login
 npx wrangler whoami
 npm run build
@@ -76,69 +61,59 @@ npx wrangler deploy --dry-run
 npm run deploy
 ```
 
-Wrangler prompts for account access in the browser. Confirm it is your intended account. If prompted to choose a paid plan or add a paid resource, stop and inspect the configuration rather than accepting. The default Worker config has static assets only; no D1 database is required. Wrangler prints your workers.dev URL. Open it and also check /api/health, which must report mode demo and liveIngestion false.
+Wrangler prints the URL. This first deployment has live RSS disabled and no D1 resources. The GitHub repository can remain private; the Worker URL itself is public unless restricted.
 
-Option B — GitHub auto-deployment: in Cloudflare's Workers & Pages dashboard, choose to create/connect a Worker from GitHub, select **horizon-news only**, and configure root directory at repository root, build command npm run build, deploy command npx wrangler deploy, production branch main. Cloudflare's interface and options may change. The repository includes wrangler.jsonc, so use Workers static assets instead of creating a separate Pages project. Enable the free plan only if available within your existing shared account limits.
+IMPORTANT: Horizon is a private personal RSS reader. **Configure Cloudflare Access to restrict the entire Worker hostname (including /api/*) to your own login before enabling live feeds.** Check the workers.dev address or custom domain and API from a logged-out/incognito browser; confirm both deny access. Disable any other publicly reachable route. GitHub privacy does not protect the Worker. Cloudflare Access setup is account-specific; consult https://developers.cloudflare.com/cloudflare-one/access-controls/applications/ and https://developers.cloudflare.com/workers/configuration/routing/workers-dev/ . Do not enable live mode for public rebroadcast, do not bypass publisher blocks, and review source usage terms before enabling. The app does not itself enforce auth; the external Access policy is required for private hosting.
 
-The target is 0 DKK/month, not a guarantee of future pricing or quota availability. The demo has no scheduled tasks, database requirements or paid API calls. See https://developers.cloudflare.com/workers/platform/pricing/ and https://developers.cloudflare.com/workers/static-assets/ .
+## Enable live collection, including D1
 
-Privacy: deployment is publicly reachable by default even if the repository is private. Demo preferences and bookmarks remain local to each browser. Before adding private or synced data, configure appropriate access control (e.g. Cloudflare Access) and authenticate all private API routes.
-
-## 4. Optional D1 backend scaffold
-
-Skip this until you want to test database integration. It does not activate news ingestion.
+If you already created a D1 database for v0.1, list databases and reuse it only if it belongs to Horizon. If no database exists:
 
 ```bash
+npx wrangler d1 list
 npx wrangler d1 create horizon
 ```
 
-Copy the database ID from the output. Add a comma after the assets object in wrangler.jsonc and add this property (replace the ID):
-```json
-"d1_databases": [
-  {
-    "binding": "DB",
-    "database_name": "horizon",
-    "database_id": "PASTE_YOUR_DATABASE_ID_HERE",
-    "migrations_dir": "migrations"
-  }
-]
-```
-
-Then run:
+Copy the Horizon database UUID. The helper adds the DB binding, LIVE_FEEDS=1 and one five-minute Cron Trigger to wrangler.jsonc. It refuses to overwrite an existing differently configured database. It changes only your project file, not Cloudflare remotely.
 
 ```bash
+npm run configure:live -- PASTE_HORIZON_DATABASE_UUID
 npm run db:migrate:local
 npm run worker:dev
 ```
 
-To provision the actual remote database after inspecting the account and database:
+Local Worker may be visited at http://localhost:8787. The local database is initially empty, and dashboard feed status will be waiting. To simulate a scheduled tick locally, stop the previous dev server, run `npx wrangler dev --test-scheduled` and use the documented test endpoint `http://localhost:8787/__scheduled?cron=*/5%20*%20*%20*%20*`. The actual feed choice depends on UTC time. Your Cloudflare runtime may receive HTTP errors from publishers; this is surfaced in Settings.
+
+**Only after you verify the private Access policy**, apply remote migrations and re-deploy:
 
 ```bash
 npm run db:migrate:remote
 npm run deploy
 ```
 
-The migration creates sources, articles, briefings, story clusters and the junction table. No example stories are inserted into D1. The Worker endpoints return empty lists, not fictional current reporting. Do not put personal/private information into these public endpoints.
+The existing migration 0001 creates the original schema; 0002 adds geography fields and source-health tracking. Wrangler tracks the applied migrations, so existing v0.1 rows survive. Do not use any command to delete/recreate the database if you want to preserve it.
 
-## 5. Next release: real ingestion
+After deployment, the first complete source cycle takes roughly 55 minutes plus Cloudflare Cron propagation time. Check Settings → Source registry, or inspect /api/health and /api/articles while authenticated. They report the database binding, feed mode and source statuses. Live mode shows an empty/error state (not demonstration topics) if the DB is empty or returns a 503.
 
-1. Verify official RSS or API availability, terms, excerpt/thumbnail permissions, and source ownership; maintain a reviewed allowlist. Do not bypass paywalls or copy full articles without permission.
-2. Add a scheduled Worker that accepts only approved feeds, enforces HTTP timeouts and response size limits, validates content/URLs, normalizes timestamps, deduplicates canonical URLs, and logs ingestion failures.
-3. Populate D1 and connect the client to a clearly marked live feed. Track publication time, retrieval time, source attribution and provenance.
-4. Cluster independent reporting and separate news, opinion, advocacy and primary statements. Never count reprints of a wire report as independent confirmation.
-5. Introduce summaries with evidence links and uncertainty, cache them in D1 and check usage limits before enabling AI. Only label a story breaking when supported by actual current reporting.
-6. Review authorized X/Instagram APIs and platform terms before adding automatic posts. Allow original links while ingestion is unavailable.
+To reconnect GitHub automation: use the Cloudflare dashboard's Workers & Pages / Workers Builds, connect the existing horizon-news repository, root directory repo root, npm run build, npx wrangler deploy, main branch. Review and commit wrangler.jsonc only after selecting the correct database and configuring privacy. Database UUID is not an API secret; never commit Cloudflare tokens. If Cloudflare requests selecting a paid plan, stop and inspect your account quotas. Free-tier CPU limits may be restrictive on large feeds; the bounded single-feed schedule is designed to minimize usage, not a guarantee of CPU/quotas on the remote account.
 
-Further work: a genuine interactive map, real daily briefing schedules (Europe/Copenhagen daylight saving aware), historical archive, account authentication and device sync, source verification workflow, accessibility audit, and PWA support.
+## Source allowlist and limitations
 
-## Structure
+Configured feeds include DR Indland, Penge and Udland; TV 2; Danmarks Nationalbank Statistiknyhed and Analyse (primary sources); Arbejderen (party-affiliated journalism/opinion); The Guardian World; Democracy Now!; Global Voices; Mongabay. Reuters, AP, Danmarks Statistik, Information, Politiken and other registry entries remain candidate links, not actual ingestion integrations. Source switch controls affect your browser feed only, not scheduler requests.
 
-- src/ — React, TypeScript, data models and CSS
-- worker/ — Cloudflare Worker read-only API
-- migrations/ — D1 schema
-- tests/ — model and Worker unit tests
-- e2e/ — Playwright browser checks
-- wrangler.jsonc — Worker and asset deployment settings
-- package-lock.json — reproducible dependency installation
+DR and TV 2 addresses are published feed endpoints listed in third-party RSS directories; HTTP checks from the development environment returned 403. Cloudflare may also fail. No bypass or scraping is attempted. Guardian offers personal RSS subscriptions; use within its terms and protect your private reader. Democracy Now! and Mongabay advertise their feed services. Nationalbank feed URLs are from its official RSS page / frontend; both returned RSS XML. Arbejderen RSS was reachable. Global Voices RSS returned HTTP 200. Exact working results can change; not all feeds' licensing was verified for any broader redistribution. Never expose the live reader publicly without review or appropriate rights.
 
-Official references: https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/ ; https://developers.cloudflare.com/workers/static-assets/binding/ ; https://developers.cloudflare.com/d1/reference/migrations/ .
+- https://www.nationalbanken.dk/da/rss-feeds
+- https://www.theguardian.com/help/feeds
+- https://www.theguardian.com/help/terms-of-service
+- https://www.democracynow.org/pages/help/podcasting
+- https://news.mongabay.com/topics/
+- https://arkiv.arbejderen.dk/feeds
+- https://developers.cloudflare.com/workers/configuration/cron-triggers/
+- https://developers.cloudflare.com/workers/platform/limits/
+
+Conservative safeguards: fixed fetch allowlist; matching HTTPS article domains; redirects checked; timeout, bounded response size and entry count; reject DTD/entity declarations; plain text only; date and URL validation; parameterized SQL; no public mutation endpoint. Only short publisher-provided descriptions are used (max ~240 chars), never full content or article-page scraping. Classification is a limited bilingual keyword/country heuristic, not NLP accuracy or evidence verification: multi-country/unknown geography and implicit context can be missed. The explicit World/Topics/Search views remain available for those stories. No source is assumed neutral.
+
+## Verification
+
+Run `npm ci`, `npm run build`, `npm test`, and `npm run test:e2e` for repeatable checks. Browser live-path tests use clearly fictional fixtures via mocked API responses, not fabricated production data. Actual remote deployment and runtime billing/authorization are not performed by this release.
