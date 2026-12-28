@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "horizon-news",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  }
+  // Optional D1: run npx wrangler d1 create horizon, then add a comma above
+  // and a d1_databases array with binding DB, database_name horizon,
+  // database_id from your account and migrations_dir migrations.
+}
